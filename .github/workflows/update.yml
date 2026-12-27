@@ -1,0 +1,30 @@
+name: update
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Взять последний релиз adb-screenshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=danilinus/adb-screenshot cask=Casks/adb-screenshot.rb
+          tag=$(gh release view -R "$repo" --json tagName --jq .tagName)
+          [[ "$tag" =~ ^v[0-9]+(\.[0-9]+)+$ ]]
+          grep -q "version \"${tag#v}\"" "$cask" && { echo "Уже ${tag#v}"; exit 0; }
+          mkdir "$RUNNER_TEMP/dl" && gh release download "$tag" -R "$repo" -p 'ADB-Screenshot.dmg*' -D "$RUNNER_TEMP/dl"
+          (cd "$RUNNER_TEMP/dl" && sha256sum -c ADB-Screenshot.dmg.sha256)
+          sha=$(sha256sum "$RUNNER_TEMP/dl/ADB-Screenshot.dmg" | cut -d' ' -f1)
+          sed -i -E "s/^  version \".*\"/  version \"${tag#v}\"/; s/^  sha256 \".*\"/  sha256 \"$sha\"/" "$cask"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "adb-screenshot ${tag#v}"
+          git push
