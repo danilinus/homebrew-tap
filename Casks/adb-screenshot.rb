@@ -16,8 +16,9 @@ cask "adb-screenshot" do
 
   app "ADB Screenshot.app"
 
-  # No `launchctl:` here: it also runs on upgrade and would turn off Launch at login.
-  uninstall quit: "io.github.danilinus.adb-screenshot"
+  # `launchctl:` and `quit:` also run on upgrade: the first would turn off Launch at login,
+  # the second reopens the app, which takes a screenshot. `signal:` runs on uninstall only.
+  uninstall signal: ["TERM", "io.github.danilinus.adb-screenshot"]
 
   zap trash: [
     "~/Library/LaunchAgents/io.github.danilinus.adb-screenshot.plist",
