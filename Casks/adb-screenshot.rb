@@ -1,6 +1,6 @@
 cask "adb-screenshot" do
-  version "1.2.0"
-  sha256 "329033aceb3e40ea53c1af2d100620ee5ad7cdf2dea438de847629f94f9df354"
+  version "1.3.0"
+  sha256 "451b68eb88e18de39b5077bf309cf7077d0d34f30217559d5b473c73c7a2305e"
 
   url "https://github.com/danilinus/adb-screenshot/releases/download/v#{version}/ADB-Screenshot.dmg"
   name "ADB Screenshot"
